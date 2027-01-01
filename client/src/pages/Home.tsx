@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Users, BedDouble, MapPin, Star, Wifi, Car, PawPrint, Sparkles, Phone, MessageCircle, ChevronDown, Check, Clock, Heart, Leaf, Bath } from "lucide-react";
 
 const WA = "5212228626707";
+const B = import.meta.env.BASE_URL || "/";
+const IMG = (n:string)=>`${B}img/${n}`;
 const fmt = (n:number)=> n.toLocaleString("es-MX");
 
 const ROOMS = [
- {id:"tina", name:"Cuarto con tina junto a la ventana", tag:"Romántico", color:"#174A82", img:"/img/room-card.jpg", bed:"King + sofá cama", guests:"2–4 huéspedes", bath:"Tina grande + regadera", view:"Vista a la montaña", price:890, desc:"El favorito de las parejas: tina amplia, textiles mexicanos y luz cálida al despertar. Cada visita, un detalle distinto."},
- {id:"jardin", name:"Cuarto jardín", tag:"Jardín y terraza", color:"#3A7D44", img:"/img/garden-card.jpg", bed:"Queen", guests:"2 huéspedes", bath:"Regadera amplia", view:"Salida al jardín", price:690, desc:"Para descansar sin prisa: sales del cuarto directo a la terraza, entre agaves y string lights al caer la tarde."},
- {id:"talavera", name:"Cuarto Talavera familiar", tag:"Familiar", color:"#C85A3A", img:"/img/talavera-card.jpg", bed:"2 camas dobles", guests:"4 huéspedes", bath:"Baño completo", view:"Jardín / montaña", price:790, desc:"Color poblano y espacio para todos. Práctico para ferias, partidos y fines de semana en familia."},
+ {id:"tina", name:"Cuarto con tina junto a la ventana", tag:"Romántico", color:"#174A82", img:IMG("room-card.jpg"), bed:"King + sofá cama", guests:"2–4 huéspedes", bath:"Tina grande + regadera", view:"Vista a la montaña", price:890, desc:"El favorito de las parejas: tina amplia, textiles mexicanos y luz cálida al despertar. Cada visita, un detalle distinto."},
+ {id:"jardin", name:"Cuarto jardín", tag:"Jardín y terraza", color:"#3A7D44", img:IMG("garden-card.jpg"), bed:"Queen", guests:"2 huéspedes", bath:"Regadera amplia", view:"Salida al jardín", price:690, desc:"Para descansar sin prisa: sales del cuarto directo a la terraza, entre agaves y string lights al caer la tarde."},
+ {id:"talavera", name:"Cuarto Talavera familiar", tag:"Familiar", color:"#C85A3A", img:IMG("talavera-card.jpg"), bed:"2 camas dobles", guests:"4 huéspedes", bath:"Baño completo", view:"Jardín / montaña", price:790, desc:"Color poblano y espacio para todos. Práctico para ferias, partidos y fines de semana en familia."},
 ];
 
 const REVIEWS = [
@@ -105,7 +107,7 @@ const [openFaq,setOpenFaq]=useState(0);
  const pickRoom=(id:string)=>{setRoomId(id); document.getElementById("reserva")?.scrollIntoView({behavior:"smooth"});};
 
  return (
- <div className="min-h-screen bg-[#F6F4EE] text-[#2A2A26]">
+ <div className={`min-h-screen bg-[#F6F4EE] text-[#2A2A26] ${B!=="/"?"gh-pages":""}`}>
   {/* pattern strip */}
   <div className="pattern-strip"/>
   {/* Header */}
@@ -129,7 +131,7 @@ const [openFaq,setOpenFaq]=useState(0);
   {/* HERO — wireframe section 1 */}
   <section id="inicio" className="relative">
    <div className="relative h-[560px] md:h-[620px] overflow-hidden">
-    <img src="/img/garden.jpg" alt="Jardín (foto de referencia del demo)" className="absolute inset-0 w-full h-full object-cover"/>
+    <img src={IMG("garden.jpg")} alt="Jardín (foto de referencia del demo)" className="absolute inset-0 w-full h-full object-cover"/>
     <div className="absolute inset-0 hero-grad"/>
     <div className="relative max-w-6xl mx-auto px-4 h-full flex flex-col justify-end pb-10 text-white">
       <p className="tracking-[0.22em] uppercase text-[13px] font-bold text-white/90 mb-3">✦ Puebla · Los Fuertes · Rincón del Bosque</p>
@@ -198,7 +200,7 @@ const [openFaq,setOpenFaq]=useState(0);
      </div>
      <a href="#reserva" className="inline-flex mt-7 bg-[#C85A3A] hover:bg-[#AA4B2F] text-white font-bold rounded-full px-6 py-3">{lang==="es"?"Quiero esta experiencia":"I want this experience"}</a>
     </div>
-    <img src="/img/garden.jpg" alt="Terraza y jardín" className="rounded-2xl w-full h-80 object-cover shadow-2xl"/>
+    <img src={IMG("garden.jpg")} alt="Terraza y jardín" className="rounded-2xl w-full h-80 object-cover shadow-2xl"/>
    </div>
   </section>
 

@@ -8,6 +8,9 @@ body{background:var(--plaster);color:var(--ink);font-family:'Source Sans 3',syst
 .font-serif-d{font-family:'Lora',Georgia,serif}
 .talavera-band{background-image:url('/img/talavera.jpg');background-size:cover;background-position:center}
 .pattern-strip{height:14px;background-image:url('/img/talavera.jpg');background-size:auto 14px;background-repeat:repeat-x}
+/* GitHub Pages subpath build: prefix image URLs with the Vite base */
+.gh-pages .talavera-band{background-image:url('/casa-puebla-demo/img/talavera.jpg')}
+.gh-pages .pattern-strip{background-image:url('/casa-puebla-demo/img/talavera.jpg')}
 .grain{position:relative}
 .hero-grad{background:linear-gradient(180deg,rgba(15,53,96,.18) 0%,rgba(15,53,96,0) 35%,rgba(20,28,18,.62) 100%)}
 input,select,textarea{font-size:16px}

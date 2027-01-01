@@ -171,6 +171,9 @@ function vitePluginPublicPlatformConfig(): Plugin {
 const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
+  // GitHub Pages serves this repo under /casa-puebla-demo/ — build that target with VITE_BASE=/casa-puebla-demo/
+  // Default (Manus Preview / local dev) stays at root "/".
+  base: process.env.VITE_BASE || "/",
   plugins,
   resolve: {
     alias: {
