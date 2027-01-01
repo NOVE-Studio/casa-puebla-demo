@@ -14,7 +14,7 @@ Live demo: https://nove-studio.github.io/casa-puebla-demo/
 
 ## Booking validation (unchanged from the 1-page demo)
 
-Check-in cannot be in the past; check-out must be after check-in; invalid dates rejected; max 30 nights online; guest count checked against each room's capacity (jardín max 2, others max 4); name required; WhatsApp validated by digit count (10–15); inline errors and live total (demo prices, taxes excluded — hotel confirms final price); final step opens WhatsApp to the hotel (+52 222 862 6707) with the full reservation pre-written. Header/mobile WhatsApp buttons send a short hello only.
+Check-in cannot be in the past; check-out must be after check-in; invalid dates rejected; max 30 nights online; guest count checked against each room's capacity (jardín max 2, others max 4); name required; WhatsApp validated by digit count (10–15); inline errors and live total (demo prices, taxes excluded — hotel confirms final price); final step opens WhatsApp to the hotel (+52 222 114 7154) with the full reservation pre-written. Header/mobile WhatsApp buttons send a short hello only.
 
 ## Honest demo notes
 

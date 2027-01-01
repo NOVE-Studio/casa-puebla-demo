@@ -1,5 +1,5 @@
-export const WA = "5212228626707";
-export const PHONE_DISPLAY = "+52 222 862 6707";
+export const WA = "5212221147154";
+export const PHONE_DISPLAY = "+52 222 114 7154";
 export const EMAIL = "casapuebla.hotelboutique@gmail.com";
 export const ADDRESS = "Calzada de los Fuertes, Col. Rincón del Bosque, 72290 Puebla";
 export const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Hotel+Tem%C3%A1tico+Casa+Puebla+Los+Fuertes+Puebla";

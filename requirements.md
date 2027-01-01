@@ -8,7 +8,7 @@
 2. **Cuartos (`/cuartos`)** — all rooms, category filters (Todos/Parejas/Jardín/Familiar), details (bed, bath, view, capacity, amenities), price desde, book-this-room.
 3. **Jardín y Experiencias (`/jardin`)** — garden/terrace, sauna/vapor, massage & couples massage, themed dinners, pet-friendly; gallery.
 4. **Ubicación y Eventos (`/ubicacion`)** — Centro Expositor, Fuertes/Planetario/Museo, Centro Histórico, Estadio Cuauhtémoc; directions, parking, transport; event WhatsApp CTA.
-5. **Reserva y Contacto (`/reserva`)** — validated 2-step booking → WhatsApp +52 222 862 6707, policies (check-in 3–10pm, check-out 11am, Visa/MC/cash), FAQ, contact cards.
+5. **Reserva y Contacto (`/reserva`)** — validated 2-step booking → WhatsApp +52 222 114 7154, policies (check-in 3–10pm, check-out 11am, Visa/MC/cash), FAQ, contact cards.
 
 ## Rules carried over from 1-page demo (must not regress)
 - Booking validation: no past dates, checkout after checkin, invalid dates rejected, max 30 nights, per-room guest capacity (jardín max 2, others max 4), name ≥2 chars, WhatsApp 10–15 digits, inline errors, live total, honest "demo price, taxes extra" labelling.

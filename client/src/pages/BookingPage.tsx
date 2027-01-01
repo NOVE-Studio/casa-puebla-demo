@@ -49,7 +49,7 @@ export default function BookingPage({ lang, bk, setBk }: Props) {
             <p className="flex items-center gap-2"><Mail size={16} className="text-[#174A82]" /> <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a></p>
             <p className="flex items-center gap-2"><MapPin size={16} className="text-[#174A82]" /> {ADDRESS}</p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <a href="tel:+522228626707" className="inline-flex items-center gap-1.5 bg-[#174A82] text-white font-bold rounded-full px-4 py-2 text-sm"><Phone size={15} />{es ? "Llamar" : "Call"}</a>
+              <a href="tel:+522221147154" className="inline-flex items-center gap-1.5 bg-[#174A82] text-white font-bold rounded-full px-4 py-2 text-sm"><Phone size={15} />{es ? "Llamar" : "Call"}</a>
               <a href={`https://wa.me/${WA}?text=${waHello}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 bg-[#3A7D44] text-white font-bold rounded-full px-4 py-2 text-sm"><MessageCircle size={15} />WhatsApp</a>
             </div>
           </div>

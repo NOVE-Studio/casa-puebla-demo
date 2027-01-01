@@ -72,7 +72,7 @@ export default function Layout({ lang, setLang, page, navigate, children }: Prop
       </footer>
 
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#DCD7CD] grid grid-cols-3 text-center text-[13px] font-bold">
-        <a href="tel:+522228626707" className="py-3 flex flex-col items-center gap-0.5 text-[#174A82]"><Phone size={18} />{es ? "Llamar" : "Call"}</a>
+        <a href="tel:+522221147154" className="py-3 flex flex-col items-center gap-0.5 text-[#174A82]"><Phone size={18} />{es ? "Llamar" : "Call"}</a>
         <a href={`https://wa.me/${WA}?text=${waHello}`} target="_blank" rel="noreferrer" className="py-3 flex flex-col items-center gap-0.5 text-[#3A7D44]"><MessageCircle size={18} />WhatsApp</a>
         <a href={`${B}reserva`} onClick={go("/reserva")} className="py-3 flex flex-col items-center gap-0.5 bg-[#C85A3A] text-white"><Sparkles size={18} />{es ? "Reservar" : "Book"}</a>
       </div>
