@@ -5,9 +5,9 @@ const WA = "5212228626707";
 const fmt = (n:number)=> n.toLocaleString("es-MX");
 
 const ROOMS = [
- {id:"tina", name:"Cuarto con tina junto a la ventana", tag:"Romántico", color:"#174A82", img:"/img/room.jpg", bed:"King + sofá cama", guests:"2–4 huéspedes", bath:"Tina grande + regadera", view:"Vista a la montaña", price:890, desc:"El favorito de las parejas: tina amplia, textiles mexicanos y luz cálida al despertar. Cada visita, un detalle distinto."},
- {id:"jardin", name:"Cuarto jardín", tag:"Jardín y terraza", color:"#3A7D44", img:"/img/garden.jpg", bed:"Queen", guests:"2 huéspedes", bath:"Regadera amplia", view:"Salida al jardín", price:690, desc:"Para descansar sin prisa: sales del cuarto directo a la terraza, entre agaves y string lights al caer la tarde."},
- {id:"talavera", name:"Cuarto Talavera familiar", tag:"Familiar", color:"#C85A3A", img:"/img/talavera.jpg", bed:"2 camas dobles", guests:"4 huéspedes", bath:"Baño completo", view:"Jardín / montaña", price:790, desc:"Color poblano y espacio para todos. Práctico para ferias, partidos y fines de semana en familia."},
+ {id:"tina", name:"Cuarto con tina junto a la ventana", tag:"Romántico", color:"#174A82", img:"/img/room-card.jpg", bed:"King + sofá cama", guests:"2–4 huéspedes", bath:"Tina grande + regadera", view:"Vista a la montaña", price:890, desc:"El favorito de las parejas: tina amplia, textiles mexicanos y luz cálida al despertar. Cada visita, un detalle distinto."},
+ {id:"jardin", name:"Cuarto jardín", tag:"Jardín y terraza", color:"#3A7D44", img:"/img/garden-card.jpg", bed:"Queen", guests:"2 huéspedes", bath:"Regadera amplia", view:"Salida al jardín", price:690, desc:"Para descansar sin prisa: sales del cuarto directo a la terraza, entre agaves y string lights al caer la tarde."},
+ {id:"talavera", name:"Cuarto Talavera familiar", tag:"Familiar", color:"#C85A3A", img:"/img/talavera-card.jpg", bed:"2 camas dobles", guests:"4 huéspedes", bath:"Baño completo", view:"Jardín / montaña", price:790, desc:"Color poblano y espacio para todos. Práctico para ferias, partidos y fines de semana en familia."},
 ];
 
 const REVIEWS = [
@@ -32,18 +32,16 @@ const [openFaq,setOpenFaq]=useState(0);
  const [attempted,setAttempted]=useState(false);
 
  const room = ROOMS.find(r=>r.id===roomId) || ROOMS[0];
- const nights = useMemo(()=>{
-   if(!checkIn||!checkOut) return 1;
-   const d = Math.round((new Date(checkOut).getTime()-new Date(checkIn).getTime())/86400000);
-   return d>0?d:1;
- },[checkIn,checkOut]);
- const total = room.price*nights;
- const todayStr = new Date().toISOString().slice(0,10);
+ const parseD=(v:string)=>{ const m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null; const dt=new Date(+m[1],+m[2]-1,+m[3]); return (dt.getFullYear()==+m[1]&&dt.getMonth()==+m[2]-1&&dt.getDate()==+m[3])?dt:null; };
+ const nightsRaw = useMemo(()=>{ const a=parseD(checkIn), b=parseD(checkOut); if(!a||!b) return 0; return Math.round((b.getTime()-a.getTime())/86400000); },[checkIn,checkOut]);
+ const nights = nightsRaw>0?nightsRaw:1;
+ const total = room.price*nightsRaw;
+ const _now=new Date(); const todayStr=`${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,"0")}-${String(_now.getDate()).padStart(2,"0")}`;
  const maxGuestsRoom = room.id==="talavera"?4:room.id==="tina"?4:2;
  const phoneDigits = phone.replace(/\D/g,"");
  const errs = {
-   checkIn: !checkIn ? "req" : checkIn < todayStr ? "past" : "",
-   checkOut: !checkOut ? "req" : checkIn && checkOut<=checkIn ? "order" : nights>30 ? "long" : "",
+   checkIn: !checkIn ? "req" : !parseD(checkIn) ? "invalid" : checkIn < todayStr ? "past" : "",
+   checkOut: !checkOut ? "req" : !parseD(checkOut) ? "invalid" : checkIn && checkOut<=checkIn ? "order" : nightsRaw>30 ? "long" : "",
    guests: guests>maxGuestsRoom ? "cap" : guests<1 ? "req" : "",
    name: name.trim().length<2 ? "req" : "",
    phone: phoneDigits.length<10 ? "short" : phoneDigits.length>15 ? "long" : "",
@@ -54,8 +52,8 @@ const [openFaq,setOpenFaq]=useState(0);
  const errMsg = (k:string)=>{
    const es = lang==="es";
    const map:Record<string,Record<string,string>>={
-     checkIn:{req:es?"Elige tu llegada":"Pick check-in", past:es?"La fecha ya pasó":"Date is in the past"},
-     checkOut:{req:es?"Elige tu salida":"Pick check-out", order:es?"La salida debe ser después de la llegada":"Check-out must be after check-in", long:es?"Máximo 30 noches en línea — llámanos para estancias largas":"Max 30 nights online — call us for longer stays"},
+     checkIn:{req:es?"Elige tu llegada":"Pick check-in", past:es?"La fecha ya pasó":"Date is in the past", invalid:es?"Fecha no válida":"Invalid date"},
+     checkOut:{req:es?"Elige tu salida":"Pick check-out", order:es?"La salida debe ser después de la llegada":"Check-out must be after check-in", long:es?"Máximo 30 noches en línea — llámanos para estancias largas":"Max 30 nights online — call us for longer stays", invalid:es?"Fecha no válida":"Invalid date"},
      guests:{cap:es?`Este cuarto acepta máximo ${maxGuestsRoom} huéspedes`:`This room sleeps max ${maxGuestsRoom}`, req:es?"Elige huéspedes":"Pick guests"},
      name:{req:es?"Escribe tu nombre":"Enter your name"},
      phone:{short:es?"Escribe un WhatsApp válido (10+ dígitos)":"Enter a valid WhatsApp (10+ digits)", long:es?"Número demasiado largo":"Number too long"},
@@ -64,7 +62,9 @@ const [openFaq,setOpenFaq]=useState(0);
  };
  const tryStep1=()=>{ setAttempted(true); if(step1Valid){ setStep(2); setAttempted(false);} };
  const touch=(k:string)=>setTouched(p=>({...p,[k]:true}));
- const waMsg = encodeURIComponent(`Hola Casa Puebla 🌿 Quiero reservar directo:\n• Cuarto: ${room.name}\n• Llegada: ${checkIn||"—"} · Salida: ${checkOut||"—"} (${nights} noche${nights>1?"s":""})\n• Huéspedes: ${guests}\n• Total estimado: $${fmt(total)} MXN\n• Nombre: ${name||"—"}${notes?`\n• Nota: ${notes}`:""}`);
+ const resetAll=()=>{ setCheckIn("");setCheckOut("");setGuests(2);setRoomId("tina");setName("");setPhone("");setNotes("");setTouched({});setAttempted(false);setStep(1);setSent(false); };
+ const waHello = encodeURIComponent(lang==="es"?"Hola Casa Puebla 🌿 Tengo una pregunta sobre mi estancia.":"Hello Casa Puebla 🌿 I have a question about my stay.");
+ const waMsg = encodeURIComponent(`Hola Casa Puebla 🌿 Quiero reservar directo:\n• Cuarto: ${room.name}\n• Llegada: ${checkIn||"—"} · Salida: ${checkOut||"—"} (${nightsRaw} noche${nightsRaw!==1?"s":""})\n• Huéspedes: ${guests}\n• Total estimado: $${fmt(total)} MXN\n• Nombre: ${name||"—"} · WhatsApp: ${phone||"—"}${notes?`\n• Nota: ${notes}`:""}`);
 
  const t = lang==="es" ? {
    tagline:"Hotel temático en jardín, junto a Los Fuertes", heroSub:"Cuartos únicos con tina, terraza y jardín tranquilo — a minutos del Centro Expositor y el centro histórico.",
@@ -120,7 +120,7 @@ const [openFaq,setOpenFaq]=useState(0);
     </nav>
     <div className="flex items-center gap-2">
       <button onClick={()=>setLang(lang==="es"?"en":"es")} className="text-sm font-bold border border-[#DCD7CD] rounded-full px-3 py-1.5 bg-white">{lang==="es"?"EN":"ES"}</button>
-      <a href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold border border-[#3A7D44] text-[#3A7D44] rounded-full px-3 py-1.5 bg-white"><MessageCircle size={16}/>{t.wa}</a>
+      <a href={`https://wa.me/${WA}?text=${waHello}`} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold border border-[#3A7D44] text-[#3A7D44] rounded-full px-3 py-1.5 bg-white"><MessageCircle size={16}/>{t.wa}</a>
       <a href="#reserva" className="bg-[#C85A3A] hover:bg-[#AA4B2F] text-white font-bold rounded-full px-4 py-2 text-sm">{t.book}</a>
     </div>
    </div>
@@ -129,14 +129,14 @@ const [openFaq,setOpenFaq]=useState(0);
   {/* HERO — wireframe section 1 */}
   <section id="inicio" className="relative">
    <div className="relative h-[560px] md:h-[620px] overflow-hidden">
-    <img src="/img/garden.jpg" alt="Jardín de Casa Puebla al atardecer" className="absolute inset-0 w-full h-full object-cover"/>
+    <img src="/img/garden.jpg" alt="Jardín (foto de referencia del demo)" className="absolute inset-0 w-full h-full object-cover"/>
     <div className="absolute inset-0 hero-grad"/>
     <div className="relative max-w-6xl mx-auto px-4 h-full flex flex-col justify-end pb-10 text-white">
       <p className="tracking-[0.22em] uppercase text-[13px] font-bold text-white/90 mb-3">✦ Puebla · Los Fuertes · Rincón del Bosque</p>
       <h1 className="font-serif-d text-4xl md:text-6xl font-bold leading-[1.05] max-w-2xl">{t.tagline}</h1>
       <p className="mt-4 text-lg md:text-xl max-w-xl text-white/95">{t.heroSub}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-bold">
-        <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#2A2A26] rounded-full px-3 py-1.5"><Star size={15} className="text-[#C85A3A] fill-[#C85A3A]"/>7.5/10 · 676 reseñas en Booking.com</span>
+        <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#2A2A26] rounded-full px-3 py-1.5"><Star size={15} className="text-[#C85A3A] fill-[#C85A3A]"/>{lang==="es"?"7.5/10 · 676 reseñas en Booking.com":"7.5/10 · 676 Booking.com reviews"}</span>
         <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#2A2A26] rounded-full px-3 py-1.5"><Check size={15} className="text-[#3A7D44]"/>Staff 8.3 · Valor 7.9</span>
       </div>
       {/* Booking bar */}
@@ -155,10 +155,10 @@ const [openFaq,setOpenFaq]=useState(0);
   {/* Trust strip */}
   <section className="border-b border-[#DCD7CD] bg-[#EFEADF]">
    <div className="max-w-6xl mx-auto px-4 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-sm font-bold">
-    <span className="flex items-center justify-center gap-2"><Wifi size={17} className="text-[#174A82]"/>Wi-Fi gratis</span>
-    <span className="flex items-center justify-center gap-2"><Car size={17} className="text-[#174A82]"/>Estacionamiento</span>
+    <span className="flex items-center justify-center gap-2"><Wifi size={17} className="text-[#174A82]"/>{lang==="es"?"Wi-Fi gratis":"Free Wi-Fi"}</span>
+    <span className="flex items-center justify-center gap-2"><Car size={17} className="text-[#174A82]"/>{lang==="es"?"Estacionamiento":"Parking"}</span>
     <span className="flex items-center justify-center gap-2"><PawPrint size={17} className="text-[#174A82]"/>Pet-friendly</span>
-    <span className="flex items-center justify-center gap-2"><Clock size={17} className="text-[#174A82]"/>Recepción 24 h</span>
+    <span className="flex items-center justify-center gap-2"><Clock size={17} className="text-[#174A82]"/>{lang==="es"?"Recepción 24 h":"24-h front desk"}</span>
    </div>
   </section>
 
@@ -184,7 +184,7 @@ const [openFaq,setOpenFaq]=useState(0);
       </div>
      </article>))}
    </div>
-   <p className="mt-4 text-sm text-[#68655E]">* {lang==="es"?"Precios demo de referencia — el hotel confirma precio final y disponibilidad por WhatsApp.":"Demo reference prices — the hotel confirms final price and availability on WhatsApp."}</p>
+   <p className="mt-4 text-sm text-[#68655E]">* {lang==="es"?"Demo: precios y fotos de referencia — el hotel confirma precio final, impuestos y disponibilidad por WhatsApp.":"Demo: reference prices and photos — the hotel confirms final price, taxes and availability on WhatsApp."}</p>
   </section>
 
   {/* GARDEN / SPA — wireframe section 3 */}
@@ -219,10 +219,10 @@ const [openFaq,setOpenFaq]=useState(0);
 
   {/* REVIEWS — wireframe section 5 */}
   <section id="opiniones" className="talavera-band">
-   <div className="bg-[#0F3560]/82 backdrop-blur-sm">
+   <div className="bg-[#0F3560]/80 backdrop-blur-sm">
    <div className="max-w-6xl mx-auto px-4 py-14 text-white">
     <p className="tracking-[0.2em] uppercase text-xs font-bold text-[#F2B705]">✦ {t.reviews}</p>
-    <h2 className="font-serif-d text-3xl md:text-4xl font-bold mt-2">7.5/10 <span className="text-xl font-sans font-semibold text-white/85">· Booking.com · 676 reseñas</span></h2>
+    <h2 className="font-serif-d text-3xl md:text-4xl font-bold mt-2">7.5/10 <span className="text-xl font-sans font-semibold text-white/85">· Booking.com · {lang==="es"?"676 reseñas":"676 reviews"}</span></h2>
     <div className="grid md:grid-cols-3 gap-5 mt-8">
      {REVIEWS.map((r,i)=>(<figure key={i} className="bg-[#F6F4EE] text-[#2A2A26] rounded-2xl p-6"><div className="flex gap-1 text-[#C85A3A]">{[0,1,2,3,4].map(s=><Star key={s} size={16} className="fill-[#C85A3A]"/>)}</div><blockquote className="mt-3 leading-relaxed">{r.text}</blockquote><figcaption className="mt-4 text-sm font-bold text-[#68655E]">{r.who}</figcaption></figure>))}
     </div>
@@ -251,7 +251,7 @@ const [openFaq,setOpenFaq]=useState(0);
        <h3 className="font-serif-d text-2xl font-bold mt-4">{lang==="es"?"¡Listo! Tu mensaje está preparado":"Done! Your message is ready"}</h3>
        <p className="mt-2 text-[#68655E] max-w-md mx-auto">{lang==="es"?"Se abrió WhatsApp con tu reserva escrita. Envíalo y el hotel te confirma en minutos.":"WhatsApp opened with your booking written. Send it and the hotel confirms within minutes."}</p>
        <a href={`https://wa.me/${WA}?text=${waMsg}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 mt-6 bg-[#3A7D44] text-white font-bold rounded-full px-6 py-3"><MessageCircle/>{t.wa}</a>
-       <button onClick={()=>{setSent(false);setStep(1);}} className="block mx-auto mt-4 font-bold text-[#174A82] underline">{lang==="es"?"Hacer otra reserva":"Make another booking"}</button>
+       <button onClick={resetAll} className="block mx-auto mt-4 font-bold text-[#174A82] underline">{lang==="es"?"Hacer otra reserva":"Make another booking"}</button>
       </div>
      ) : step===1 ? (
       <div>
@@ -262,8 +262,8 @@ const [openFaq,setOpenFaq]=useState(0);
         <label className="block"><span className="text-xs font-bold uppercase tracking-wider text-[#68655E]">{t.who}</span><select value={guests} onChange={e=>setGuests(+e.target.value)} onBlur={()=>touch("guests")} className={`mt-1.5 w-full border rounded-xl px-3 py-3 bg-[#F6F4EE] ${showErr("guests")&&errs.guests?"border-red-500 ring-2 ring-red-100":"border-[#DCD7CD]"}`}>{[1,2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select>{showErr("guests")&&errMsg("guests")&&<span className="text-red-600 text-sm font-semibold block mt-1">⚠ {errMsg("guests")}</span>}</label>
         <label className="block"><span className="text-xs font-bold uppercase tracking-wider text-[#68655E]">{t.roomL}</span><select value={roomId} onChange={e=>setRoomId(e.target.value)} className="mt-1.5 w-full border border-[#DCD7CD] rounded-xl px-3 py-3 bg-[#F6F4EE]">{ROOMS.map(r=><option key={r.id} value={r.id}>{r.name} — ${fmt(r.price)}</option>)}</select></label>
        </div>
-       <div className="mt-5 bg-[#EFEADF] rounded-xl p-4 flex justify-between items-center"><span className="font-semibold">{room.name} × {nights} {nights>1?(lang==="es"?"noches":"nights"):(lang==="es"?"noche":"night")}</span><b className="text-xl text-[#AA4B2F]">${fmt(total)} MXN</b></div>
-       {step1Valid && <p className="mt-3 text-sm font-semibold text-[#3A7D44]">✓ {lang==="es"?`Disponible: ${nights} noche${nights>1?"s":""} · ${fmt(total)} MXN total`:`Available: ${nights} night${nights>1?"s":""} · ${fmt(total)} MXN total`}</p>}
+       <div className="mt-5 bg-[#EFEADF] rounded-xl p-4 flex justify-between items-center"><span className="font-semibold">{room.name} × {nightsRaw>0?nightsRaw:0} {nightsRaw!==1?(lang==="es"?"noches":"nights"):(lang==="es"?"noche":"night")}</span><b className="text-xl text-[#AA4B2F]">{nightsRaw>0?`$${fmt(total)} MXN`:(lang==="es"?"Elige fechas":"Pick dates")}</b></div>
+       {step1Valid && <p className="mt-3 text-sm font-semibold text-[#3A7D44]">✓ {lang==="es"?`Resumen: ${nightsRaw} noche${nightsRaw>1?"s":""} · ${fmt(total)} MXN (precio demo, sin impuestos)`:`Summary: ${nightsRaw} night${nightsRaw>1?"s":""} · ${fmt(total)} MXN (demo price, taxes extra)`}</p>}
        <button onClick={tryStep1} className={`mt-4 w-full font-bold rounded-xl py-3.5 ${step1Valid?"bg-[#C85A3A] hover:bg-[#AA4B2F] text-white":"bg-[#EFEADF] text-[#68655E] border border-[#DCD7CD]"}`}>{t.continue} →</button>
       </div>
      ) : (
@@ -278,7 +278,7 @@ const [openFaq,setOpenFaq]=useState(0);
         <p>🛏 <b>{room.name}</b> · {nights} {nights>1?(lang==="es"?"noches":"nights"):(lang==="es"?"noche":"night")} · {guests} {lang==="es"?"huéspedes":"guests"}</p>
         <p className="mt-1">{checkIn||"—"} → {checkOut||"—"}</p>
         {name.trim()&&<p className="mt-1">👤 {name.trim()} · 📱 {phone}</p>}
-        <p className="mt-2 text-lg">{t.totalL}: <b className="text-[#AA4B2F] text-xl">${fmt(total)} MXN</b> <span className="text-[#68655E] text-sm">({lang==="es"?"impuestos incluidos, precio demo":"taxes included, demo price"})</span></p>
+        <p className="mt-2 text-lg">{t.totalL}: <b className="text-[#AA4B2F] text-xl">${fmt(total)} MXN</b> <span className="text-[#68655E] text-sm">({lang==="es"?"precio demo, impuestos no incluidos":"demo price, taxes not included"})</span></p>
        </div>
        <div className="flex gap-3 mt-5">
         <button onClick={()=>{setStep(1);setAttempted(false);}} className="px-5 rounded-xl border border-[#DCD7CD] font-bold bg-white">{t.back}</button>
@@ -322,7 +322,7 @@ const [openFaq,setOpenFaq]=useState(0);
   {/* Mobile sticky bar */}
   <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#DCD7CD] grid grid-cols-3 text-center text-[13px] font-bold">
    <a href="tel:+522228626707" className="py-3 flex flex-col items-center gap-0.5 text-[#174A82]"><Phone size={18}/>{t.call}</a>
-   <a href={`https://wa.me/${WA}?text=${waMsg}`} target="_blank" rel="noreferrer" className="py-3 flex flex-col items-center gap-0.5 text-[#3A7D44]"><MessageCircle size={18}/>WhatsApp</a>
+   <a href={`https://wa.me/${WA}?text=${waHello}`} target="_blank" rel="noreferrer" className="py-3 flex flex-col items-center gap-0.5 text-[#3A7D44]"><MessageCircle size={18}/>WhatsApp</a>
    <a href="#reserva" className="py-3 flex flex-col items-center gap-0.5 bg-[#C85A3A] text-white"><Sparkles size={18}/>{t.book}</a>
   </div>
   <div className="h-14 md:hidden"/>
