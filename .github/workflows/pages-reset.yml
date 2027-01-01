@@ -1,0 +1,46 @@
+name: Reset Pages to workflow publishing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  reset-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Switch Pages build type to workflow (via API, workflow token)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          API="https://api.github.com/repos/$REPO/pages"
+          HDR=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          echo "== current =="; curl -s "${HDR[@]}" "$API"; echo
+          echo "== PUT build_type=workflow =="
+          curl -s -X PUT "${HDR[@]}" "$API" -d '{"build_type":"workflow"}'; echo
+          BT=$(curl -s "${HDR[@]}" "$API" | python3 -c "import sys,json;print(json.load(sys.stdin).get('build_type','?'))")
+          echo "build_type after PUT: $BT"
+          if [ "$BT" != "workflow" ]; then
+            echo "== DELETE site =="; curl -s -o /dev/null -w "%{http_code}\n" -X DELETE "${HDR[@]}" "$API"
+            echo "== POST create workflow site =="
+            curl -s -X POST "${HDR[@]}" "$API" -d '{"build_type":"workflow"}'; echo
+          fi
+          echo "== final =="; curl -s "${HDR[@]}" "$API"; echo
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site artifact (docs/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
